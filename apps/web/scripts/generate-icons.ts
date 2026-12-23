@@ -11,6 +11,7 @@ import { stationPalette, stationSprites } from '../src/entities/skin/model/cats/
 import type { Palette, PixelArt } from '../src/shared/lib/pixel-art';
 
 const publicDir = resolve(import.meta.dirname, '../public');
+const pluginIcon = resolve(import.meta.dirname, '../../../plugins/claude-code/.claude-plugin/icon.png');
 
 // Den colors (dark theme, `src/styles.css`).
 const WALL = '#3b3350';
@@ -94,6 +95,9 @@ for (const size of [180, 192, 512]) {
   write(`favicon-${size}x${size}.png`, renderPng(appIcon, size));
 }
 
+// Listing icon in the plugin directory (512–2048 px, PNG): the same art at a whole number of pixels per cell.
+writeFileSync(pluginIcon, renderPng(appIcon, 1000));
+
 // OG image 1200×630: a slice of the den with the whole litter, and the name.
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
@@ -143,4 +147,4 @@ const og = svg(
 write('logo-og.svg', og);
 write('logo-og.png', renderPng(og, OG_WIDTH, true));
 
-process.stdout.write(`Generated icons and the OG image in ${publicDir}\n`);
+process.stdout.write(`Generated icons and the OG image in ${publicDir}, the plugin icon in ${pluginIcon}\n`);

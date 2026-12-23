@@ -3,7 +3,9 @@
 
 import { setPaused, stopCollector } from './den-server.mjs';
 import { port } from './forward.mjs';
+import { useDataDirArgument } from './plugin-paths.mjs';
 
+useDataDirArgument(process.argv[2]);
 setPaused(true);
 const state = await stopCollector().catch(() => 'failed');
 const lines = {

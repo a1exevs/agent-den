@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { pluginDataDir } from './plugin-paths.mjs';
+import { pluginDataDir, useDataDirArgument } from './plugin-paths.mjs';
 
 describe('pluginDataDir', () => {
   it('uses CLAUDE_PLUGIN_DATA when Claude Code provides it', () => {
@@ -23,5 +23,29 @@ describe('pluginDataDir', () => {
 
   it('falls back to a temp folder for a plugin outside the cache (development)', () => {
     assert.equal(pluginDataDir('D:\\projects\\agent-den\\plugins\\claude-code', {}), join(tmpdir(), 'agent-den'));
+  });
+});
+
+describe('useDataDirArgument', () => {
+  const root = '/home/me/.claude/plugins/synced/agent-den';
+
+  it('takes the folder the skill passed, wherever the plugin is installed', () => {
+    const env = {};
+    useDataDirArgument('/home/me/.claude/plugins/data/agent-den-synced', env);
+    assert.equal(pluginDataDir(root, env), '/home/me/.claude/plugins/data/agent-den-synced');
+  });
+
+  it('keeps the folder Claude Code provides', () => {
+    const env = { CLAUDE_PLUGIN_DATA: '/data/agent-den' };
+    useDataDirArgument('/other', env);
+    assert.equal(pluginDataDir(root, env), '/data/agent-den');
+  });
+
+  it('ignores a missing or unsubstituted argument', () => {
+    for (const argument of [undefined, '', '${CLAUDE_PLUGIN_DATA}']) {
+      const env = {};
+      useDataDirArgument(argument, env);
+      assert.deepEqual(env, {});
+    }
   });
 });

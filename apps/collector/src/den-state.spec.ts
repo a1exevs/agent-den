@@ -43,12 +43,18 @@ describe('saveDen / loadDen', () => {
     const store = new DenStore();
     store.push(event({ kind: 'session-end', agentId: 'recent', sessionId: 'recent' }));
     store.push(event({ kind: 'session-end', agentId: 'old', sessionId: 'old', timestamp: now - 2 * DAY }));
-    await saveDen(file, store, new TranscriptRegistry());
+    const transcripts = new TranscriptRegistry();
+    transcripts.set('recent', '/transcripts/recent.jsonl');
+    transcripts.set('old', '/transcripts/old.jsonl');
+    await saveDen(file, store, transcripts);
 
     const restored = new DenStore();
-    await loadDen(file, restored, new TranscriptRegistry());
+    const restoredTranscripts = new TranscriptRegistry();
+    await loadDen(file, restored, restoredTranscripts);
     expect(restored.has('recent')).toBe(true);
     expect(restored.has('old')).toBe(false);
+    expect(restoredTranscripts.get('recent')).toBe('/transcripts/recent.jsonl');
+    expect(restoredTranscripts.get('old')).toBeUndefined();
   });
 
   it('starts empty from a missing or broken file', async () => {

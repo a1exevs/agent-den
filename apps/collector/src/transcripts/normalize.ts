@@ -51,7 +51,7 @@ function summarize(input: unknown): string | undefined {
     record['pattern'] ??
     record['url'] ??
     record['query'];
-  return typeof value === 'string' ? value.replace(/s+/g, ' ').slice(0, 120) : undefined;
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').slice(0, 120) : undefined;
 }
 
 function toBlock(block: RawBlock): TranscriptBlock | null {

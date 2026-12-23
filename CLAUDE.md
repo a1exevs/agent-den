@@ -58,7 +58,9 @@ shutdown, so an update or a reboot keeps the cats (the dev collector doesn't per
 `/agent-den:start` (`skills/start` → `scripts/start.mjs`) lifts a pause, starts the collector if needed and opens the
 den; `/agent-den:stop` (`skills/stop` → `scripts/stop.mjs`) saves and stops it and writes a `paused` flag, so
 SessionStart leaves it off. The flag and the saved den live in the plugin data folder, derived from the plugin path
-when a skill's shell lacks `CLAUDE_PLUGIN_DATA` (`scripts/plugin-paths.mjs`).
+when `CLAUDE_PLUGIN_DATA` is missing (`scripts/plugin-paths.mjs`).
+The skills pass `${CLAUDE_PLUGIN_DATA}` to the scripts as an argument: Claude Code substitutes it in a skill's text, but
+doesn't export it to the skill's shell.
 `npm run build:plugin` refuses to pack changed sources under an already built version, and `npm run lint` fails when
 `plugin.json` and `den/build-info.json` disagree — users only get an update when the version changes.
 

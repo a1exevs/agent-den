@@ -1,13 +1,17 @@
 {
   "name": "agent-den",
   "displayName": "agent-den",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Your Claude Code sessions as pixel-art cats in a local den: live statuses, kittens for subagents, a meow when an agent needs you",
   "author": {
     "name": "Alexander Evstafiadi"
   },
   "homepage": "https://github.com/a1exevs/agent-den",
   "repository": "https://github.com/a1exevs/agent-den",
+  "documentationUrl": "https://github.com/a1exevs/agent-den#readme",
+  "supportUrl": "https://github.com/a1exevs/agent-den/issues",
+  "privacyPolicyUrl": "https://github.com/a1exevs/agent-den/blob/main/plugins/claude-code/PRIVACY.md",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["claude-code", "agents", "visualization", "pixel-art", "cats"]
 }

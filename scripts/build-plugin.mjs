@@ -2,16 +2,17 @@
 //   plugins/claude-code/den/collector.mjs   the collector (apps/collector), readable, not minified
 //   plugins/claude-code/den/lib/*.mjs       its dependencies (hono, ws), split off so no file exceeds 256 KiB —
 //                                           the plugin directory holds larger files for a reviewer
-//   plugins/claude-code/den/web/            the built den, served by the collector on the same port
+//   plugins/claude-code/den/web/            the built den, served by the collector on the same port; not minified either:
+//                                           the plugin directory asks for code a reviewer can read
 //   plugins/claude-code/den/build-info.json the version and a hash of the sources it was built from
 // Run before releasing a plugin version: `npm run build:plugin`. The output is committed — marketplaces install
 // the plugin folder exactly as it is in git.
 
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { build } from 'esbuild';
+import { build, transformSync } from 'esbuild';
 
 import { buildInfoFile, denDir, pluginVersion, readBuildInfo, root, sourcesHash } from './plugin-sources.mjs';
 
@@ -32,9 +33,18 @@ if (previous?.version === version && previous.sources !== sources && !process.ar
 rmSync(denDir, { recursive: true, force: true });
 mkdirSync(denDir, { recursive: true });
 
-execSync('npm run build -w @agent-den/web', { cwd: root, stdio: 'inherit' });
+// A production build that keeps the original names; the whitespace comes back below.
+execSync('npm run build -w @agent-den/web', {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, NG_BUILD_MANGLE: '0' },
+});
 const webDist = join(root, 'apps', 'web', 'dist', 'web');
 cpSync(join(webDist, 'browser'), join(denDir, 'web'), { recursive: true });
+for (const name of readdirSync(join(denDir, 'web')).filter(file => file.endsWith('.js'))) {
+  const file = join(denDir, 'web', name);
+  writeFileSync(file, transformSync(readFileSync(file, 'utf8'), { format: 'esm', target: 'es2022' }).code);
+}
 if (existsSync(join(webDist, '3rdpartylicenses.txt'))) {
   cpSync(join(webDist, '3rdpartylicenses.txt'), join(denDir, 'web-third-party-licenses.txt'));
 }
@@ -99,7 +109,7 @@ const walk = dir => {
 };
 walk(denDir);
 if (oversized.length > 0) {
-  // Not fatal: the directory holds such files for a reviewer. The minified web bundle is one of them by design.
+  // Not fatal: the directory holds such files for a reviewer. The web bundle (Angular, readable) is one by design.
   process.stdout.write(
     `Files over 256 KiB (held for a reviewer in the plugin directory):\n  ${oversized.join('\n  ')}\n`,
   );

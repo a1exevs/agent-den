@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 
 import { denUrl, ensureCollector, logFile, setPaused } from './den-server.mjs';
 import { port } from './forward.mjs';
+import { useDataDirArgument } from './plugin-paths.mjs';
 
 function openBrowser(url) {
   if (process.env.AGENT_DEN_NO_BROWSER) {
@@ -19,6 +20,7 @@ function openBrowser(url) {
   spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
+useDataDirArgument(process.argv[2]);
 setPaused(false);
 const state = await ensureCollector().catch(() => 'failed');
 if (state === 'failed') {

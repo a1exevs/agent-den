@@ -23,11 +23,14 @@ function isSavedDen(value: unknown): value is SavedDen {
 
 /** Writes via a temp file + rename, so a crash mid-write never leaves a broken file behind. */
 export async function saveDen(file: string, store: DenStore, transcripts: TranscriptRegistry): Promise<void> {
+  const agents = store.export();
+  const kept = new Set(agents.map(agent => agent.agentId));
   const saved: SavedDen = {
     format: 1,
     savedAt: Date.now(),
-    agents: store.export(),
-    transcripts: transcripts.entries(),
+    agents,
+    // Forgotten together with their agents, otherwise the list of paths would only grow.
+    transcripts: transcripts.entries().filter(([agentId]) => kept.has(agentId)),
   };
   const temp = `${file}.tmp`;
   await writeFile(temp, JSON.stringify(saved));

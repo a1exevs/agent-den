@@ -6,8 +6,19 @@ import { join } from 'node:path';
 const CACHED_PLUGIN = /^(.*)[\\/]cache[\\/]([^\\/]+)[\\/]([^\\/]+)[\\/][^\\/]+[\\/]?$/;
 
 /**
- * Hooks get `CLAUDE_PLUGIN_DATA`; a skill's shell may not. Both must agree on the folder (the pause flag, the saved
- * den), so without the variable it is derived the way Claude Code lays plugins out:
+ * A skill's shell doesn't get `CLAUDE_PLUGIN_DATA`, but Claude Code substitutes it in the skill's text, so the skills
+ * pass the folder as an argument. Works for every kind of install, plugins synced from claude.ai included.
+ * An argument that is empty or was left unsubstituted is ignored.
+ */
+export function useDataDirArgument(argument, env = process.env) {
+  if (!env.CLAUDE_PLUGIN_DATA && argument && !argument.includes('${')) {
+    env.CLAUDE_PLUGIN_DATA = argument;
+  }
+}
+
+/**
+ * Hooks and skills must agree on the folder (the pause flag, the saved den). Without `CLAUDE_PLUGIN_DATA` (a script
+ * run by hand) it is derived the way Claude Code lays out plugins from marketplaces:
  * `…/plugins/cache/<marketplace>/<plugin>/<version>` → `…/plugins/data/<plugin>-<marketplace>`.
  */
 export function pluginDataDir(pluginRoot, env = process.env) {

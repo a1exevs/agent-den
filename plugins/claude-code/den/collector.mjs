@@ -183,11 +183,14 @@ function isSavedDen(value) {
   return saved.format === 1 && Array.isArray(saved.agents) && Array.isArray(saved.transcripts);
 }
 async function saveDen(file, store2, transcripts2) {
+  const agents = store2.export();
+  const kept = new Set(agents.map((agent) => agent.agentId));
   const saved = {
     format: 1,
     savedAt: Date.now(),
-    agents: store2.export(),
-    transcripts: transcripts2.entries()
+    agents,
+    // Forgotten together with their agents, otherwise the list of paths would only grow.
+    transcripts: transcripts2.entries().filter(([agentId]) => kept.has(agentId))
   };
   const temp = `${file}.tmp`;
   await writeFile(temp, JSON.stringify(saved));
@@ -402,7 +405,7 @@ function summarize(input) {
   }
   const record = input;
   const value = record["description"] ?? record["file_path"] ?? record["command"] ?? record["pattern"] ?? record["url"] ?? record["query"];
-  return typeof value === "string" ? value.replace(/s+/g, " ").slice(0, 120) : void 0;
+  return typeof value === "string" ? value.replace(/\s+/g, " ").slice(0, 120) : void 0;
 }
 function toBlock(block) {
   switch (block.type) {

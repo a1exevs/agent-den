@@ -30,6 +30,15 @@ describe('normalizeEntry', () => {
     expect(result?.blocks[0]).toMatchObject({ kind: 'tool-result', toolUseId: 't1', clipped: true, isError: false });
   });
 
+  it('puts a tool summary on one line without touching its letters', () => {
+    const toolUse = normalizeEntry({
+      type: 'assistant',
+      uuid: 'a1',
+      message: { content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls\n  scripts' } }] },
+    });
+    expect(toolUse?.blocks[0]).toMatchObject({ summary: 'ls scripts' });
+  });
+
   it('drops meta, bookkeeping and empty entries', () => {
     expect(normalizeEntry({ type: 'user', isMeta: true, message: { content: 'reminder' } })).toBeNull();
     expect(normalizeEntry({ type: 'file-history-snapshot' })).toBeNull();
